@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bellora — Ritual de 7 dias</title>
+<style>
+  :root{
+    --brand-dark:#0b6b63;
+    --brand:#12a696;
+    --brand-light:#e4f6f3;
+    --coral:#e8735f;
+    --text:#1c3a36;
+    --bg:#faf9f6;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;justify-content:center;}
+  #app{width:100%;max-width:640px;padding:24px 20px 60px;min-height:100vh;}
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--brand-dark);font-size:15px;letter-spacing:.5px;}
+  .logo-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--brand-dark));display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .back-btn{background:none;border:none;cursor:pointer;font-size:20px;color:var(--text);padding:4px;visibility:hidden;}
+  .back-btn.show{visibility:visible;}
+  .progress-outer{background:#e3e3e3;height:8px;border-radius:6px;overflow:hidden;margin:18px 0 28px;}
+  .progress-inner{height:100%;background:var(--brand);border-radius:6px;transition:width .4s ease;}
+  h1.qtitle{font-size:22px;line-height:1.3;text-align:center;margin:0 0 6px;}
+  h1.qtitle .hl{color:var(--brand);}
+  p.qsub{text-align:center;color:#5a6b68;font-size:14px;margin:0 0 22px;}
+  .options{display:flex;flex-direction:column;gap:12px;}
+  .opt{display:flex;align-items:center;gap:14px;background:var(--brand-light);border:1px solid #c9ece6;border-radius:16px;padding:14px 16px;cursor:pointer;font-size:15px;font-weight:600;transition:.15s;}
+  .opt:hover{background:#d3f0ea;}
+  .opt .emoji{font-size:22px;width:26px;text-align:center;}
+  .opt .arrow{margin-left:auto;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--brand);display:flex;align-items:center;justify-content:center;color:var(--brand);flex-shrink:0;}
+  .opt.checkbox .box{width:20px;height:20px;border:2px solid var(--brand);border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+  .opt.checkbox.selected .box{background:var(--brand);color:#fff;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .card{background:var(--brand-light);border:2px solid transparent;border-radius:16px;padding:10px;text-align:center;cursor:pointer;font-weight:700;font-size:13px;}
+  .card.selected{border-color:var(--brand);}
+  .card .imgbox{width:100%;aspect-ratio:1/1;border-radius:12px;background:linear-gradient(160deg,#c9ece6,#7fd2c2);margin-bottom:8px;display:flex;align-items:center;justify-content:center;font-size:34px;overflow:hidden;}
+  .card .imgbox img{width:100%;height:100%;object-fit:cover;display:block;}
+  .qimage{width:100%;max-height:320px;object-fit:cover;border-radius:16px;margin-bottom:18px;display:block;}
+  .cta{display:block;width:100%;background:var(--brand);color:#fff;border:none;border-radius:16px;padding:16px;font-size:16px;font-weight:700;cursor:pointer;margin-top:20px;box-shadow:0 6px 0 var(--brand-dark);}
+  .cta:active{transform:translateY(3px);box-shadow:0 3px 0 var(--brand-dark);}
+  .cta:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;}
+  .field-row{display:flex;gap:10px;margin-bottom:14px;}
+  input.textfield{width:100%;padding:16px;border-radius:14px;border:1px solid #d8d8d8;font-size:15px;}
+  .info-block{background:var(--brand-light);border-radius:16px;padding:18px;font-size:15px;line-height:1.55;margin-bottom:18px;}
+  .chart{background:#fff;border-radius:16px;padding:20px;margin-bottom:18px;border:1px solid #eee;}
+  .bars{display:flex;align-items:flex-end;gap:6px;height:130px;}
+  .bars .bar{flex:1;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#7fd2c2,var(--brand));}
+  .chart-caption{text-align:center;font-size:12px;font-weight:700;margin-top:8px;color:var(--brand-dark);}
+  table.cmp{width:100%;border-collapse:collapse;border-radius:14px;overflow:hidden;margin-bottom:18px;}
+  table.cmp th{padding:12px 8px;font-size:13px;text-align:center;color:#fff;}
+  table.cmp th.bad{background:var(--coral);}
+  table.cmp th.good{background:var(--brand);}
+  table.cmp td{padding:12px 10px;font-size:13px;text-align:center;border-bottom:1px solid #eee;}
+  table.cmp td.bad{background:#fbe9e5;}
+  table.cmp td.good{background:#dff5f0;}
+  .step-loading{text-align:center;padding:60px 10px;}
+  .spinner{width:56px;height:56px;border-radius:50%;border:5px solid var(--brand-light);border-top-color:var(--brand);margin:0 auto 22px;animation:spin 1s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading-bar-outer{background:#eee;height:10px;border-radius:6px;overflow:hidden;margin:18px 0;}
+  .loading-bar-inner{height:100%;background:var(--brand);width:0%;transition:width .3s linear;}
+  .result-card{display:flex;gap:16px;background:#fff;border-radius:16px;padding:16px;border:1px solid #eee;margin-bottom:18px;align-items:center;}
+  .result-icon{width:90px;height:90px;border-radius:14px;flex-shrink:0;background:linear-gradient(160deg,#c9ece6,#5cc0ac);display:flex;align-items:center;justify-content:center;font-size:40px;}
+  .result-msg{background:#fdeceb;border:1px solid #f6c9c6;border-radius:12px;padding:12px;font-size:13px;color:#a13a35;font-weight:600;}
+  .stat-row{display:flex;gap:10px;margin-bottom:18px;}
+  .stat{flex:1;background:#fff;border:1px solid #eee;border-radius:14px;padding:12px 8px;text-align:center;}
+  .stat .pct{font-weight:800;font-size:15px;margin-bottom:8px;display:block;}
+  .stat .bar-mini{width:14px;height:60px;border-radius:6px;background:#eee;margin:0 auto 8px;position:relative;overflow:hidden;}
+  .stat .bar-mini i{position:absolute;bottom:0;left:0;width:100%;display:block;border-radius:6px;}
+  .stat .lbl{font-size:11px;color:#556;}
+  .footer-disclaimer{text-align:center;font-size:11px;color:#93a29d;margin-top:28px;line-height:1.5;}
+  .small-note{font-size:12px;color:#7a8b86;text-align:center;margin-top:6px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <button class="back-btn" id="backBtn" onclick="goBack()">←</button>
+    <div class="logo"><div class="logo-mark">🌱</div><span>BELLORA</span></div>
+    <div style="width:30px;"></div>
+  </div>
+  <div class="progress-outer"><div class="progress-inner" id="progressBar" style="width:5%"></div></div>
+  <div id="stepContainer"></div>
+  <div class="footer-disclaimer">Conteúdo educativo sobre hábitos e bem-estar. Não substitui avaliação médica ou nutricional. Resultados individuais variam.</div>
+</div>
+
+<script>
+const STEPS = [
+ {type:"choice", title:"Diagnóstico rápido de bem-estar digestivo", sub:"Leva menos de 2 minutos", q:"No fim do dia, sua barriga costuma estar mais estufada do que de manhã?", image:"https://images.pexels.com/photos/9486633/pexels-photo-9486633.jpeg?auto=compress&cs=tinysrgb&w=700", options:[{e:"✅",t:"Sim, quase todo dia"},{e:"🚫",t:"Não costuma acontecer"}]},
+ {type:"list", q:"Como está sua energia nas últimas semanas?", sub:"Seja honesto(a), isso molda seu ritual.", options:[{e:"🔋",t:"Cheia de disposição"},{e:"🙂",t:"Ok, mas com altos e baixos"},{e:"😮‍💨",t:"Cansada(o) boa parte do dia"},{e:"🪫",t:"Exausta(o) quase sempre"}]},
+ {type:"cards", q:"Qual sua faixa etária?", options:[
+   {t:"18 a 25", img:"https://images.pexels.com/photos/13369166/pexels-photo-13369166.jpeg?auto=compress&cs=tinysrgb&w=400"},
+   {t:"26 a 35", img:"https://images.pexels.com/photos/3757654/pexels-photo-3757654.jpeg?auto=compress&cs=tinysrgb&w=400"},
+   {t:"36 a 45", img:"https://images.pexels.com/photos/6739123/pexels-photo-6739123.jpeg?auto=compress&cs=tinysrgb&w=400"},
+   {t:"46+", img:"https://images.pexels.com/photos/6787541/pexels-photo-6787541.jpeg?auto=compress&cs=tinysrgb&w=400"}
+ ]},
+ {type:"multi", q:"Marque o que mais te descreve hoje", sub:"Pode marcar mais de um.", options:[{e:"🎈",t:"Barriga estufada ao longo do dia"},{e:"🐢",t:"Trânsito intestinal lento"},{e:"🍫",t:"Vontade de doce fora de hora"},{e:"😣",t:"Cólicas ou desconforto após comer"},{e:"🌀",t:"Retenção de líquido"},{e:"🧠",t:"Neblina mental / dificuldade de foco"}], cta:"Continuar"},
+ {type:"multi", q:"E na sua rotina, o que se aplica?", sub:"Marque quantas fizerem sentido.", options:[{e:"☕",t:"Pulo refeições ou como correndo"},{e:"🧂",t:"Consumo bastante industrializado"},{e:"🌙",t:"Durmo menos de 6h por noite"},{e:"💧",t:"Bebo pouca água no dia"},{e:"🚶",t:"Fico sentada(o) a maior parte do tempo"}], cta:"Continuar"},
+ {type:"weightheight", q:"Só mais dois números pra calibrar seu ritual"},
+ {type:"info", body:`Sabia que boa parte do desconforto digestivo está ligado ao equilíbrio da microbiota — as bactérias que vivem no seu intestino?<br><br>Quando esse equilíbrio é afetado por rotina, sono e alimentação, o corpo tende a reter mais líquido e se sentir mais pesado ao longo do dia.`, chart:true, options:[{e:"💡",t:"Faz sentido pra mim"},{e:"🤔",t:"Nunca tinha pensado nisso"}]},
+ {type:"compare", q:"Ritual guiado vs. tentar sozinho(a)", sub:"Qual desses já foi sua experiência?",
+   rows:[
+     ["Difícil manter consistência sem plano","Passo a passo diário, fácil de seguir"],
+     ["Informação solta e contraditória","Um único guia, direto ao ponto"],
+     ["Fácil desistir na primeira semana","Checklist pra manter o ritmo"]
+   ],
+   options:[{e:"🙋",t:"Já tentei sozinha(o) e não vingou"},{e:"🌱",t:"Nunca tentei um ritual guiado"}]},
+ {type:"choice", q:"Você toparia seguir um ritual guiado de 7 dias pra sentir a diferença?", options:[{e:"🤩",t:"Sim, quero muito!"},{e:"🙂",t:"Talvez, quero saber mais"}]},
+ {type:"cards4", q:"Se desse certo, como você quer se sentir?", options:[{t:"Mais leve, sem estufamento"},{t:"Com mais energia no dia a dia"},{t:"Confortável com o corpo de novo"},{t:"Com a rotina sob controle"}]},
+ {type:"choice", q:"Qual horário do dia funciona melhor pra você dedicar 5 minutinhos ao ritual?", options:[{e:"🌅",t:"De manhã, antes de sair"},{e:"🌆",t:"À tarde, numa pausa"},{e:"🌃",t:"À noite, antes de dormir"}]},
+ {type:"choice", q:"Topa acreditar que pequenos ajustes diários mudam o jogo a médio prazo?", sub:"Sem promessas mágicas, só consistência.", options:[{e:"🙌",t:"Com certeza"},{e:"😅",t:"Quero acreditar"}]},
+ {type:"testimonials", q:"Um recorte de quem já testou o ritual", cta:"Quero ver meu resultado"},
+ {type:"loadingDiag"},
+ {type:"resultDiag"},
+ {type:"loadingProto"},
+ {type:"final"}
+];
+
+const TXT = {
+  weightLabel:"Peso atual",
+  weightPh:"ex: 68",
+  heightLabel:"Altura",
+  heightPh:"ex: 165",
+  submit:"Calcular meu ritual",
+  next:"Continuar",
+  weightBad:"vs.",
+  goodLabel:"Ritual Bellora",
+  badLabel:"Tentar por conta própria",
+  chartCaption:"Sensação de peso corporal ao longo do dia, sem rotina de cuidado",
+  loading1Title:"Cruzando suas respostas",
+  loading1Sub:"Um instante, estamos montando seu panorama...",
+  resultTitle:"Seu panorama Bellora 🌱",
+  resultSub:"Com base no que você respondeu:",
+  resultMsg:"O padrão que você descreveu é comum em rotinas com pouca água, sono irregular e alimentação corrida — fatores que costumam pesar no conforto digestivo.",
+  stat1:"63%", stat1lbl:"Relataram inchaço ao fim do dia",
+  stat2:"71%", stat2lbl:"Dormem menos de 6h por noite",
+  stat3:"84%", stat3lbl:"Notaram melhora após ajustar hábitos",
+  resultNote:"Estimativas ilustrativas com base em relatos de usuárias. Não é um diagnóstico médico.",
+  resultCta:"Montar meu ritual de 7 dias",
+  loading2Title:"Montando seu ritual personalizado",
+  loading2Sub:"Cruzando faixa etária, sintomas e rotina...",
+  finalTitle:"Seu ritual está pronto! 🌿",
+  finalBody:"Próximo passo: conhecer o Ritual Bellora completo — a página com todos os detalhes abre em seguida.",
+  finalCta:"Ver meu ritual agora",
+  finalNote:"[LINK PARA A PÁGINA DE APRESENTAÇÃO / CHECKOUT]"
+};
+
+let stepIndex = 0;
+let history = [];
+
+function totalSteps(){ return STEPS.length; }
+function updateProgress(){
+  const pct = Math.min(96, Math.round(((stepIndex+1)/totalSteps())*100));
+  document.getElementById("progressBar").style.width = pct+"%";
+  document.getElementById("backBtn").classList.toggle("show", stepIndex>0);
+}
+function goBack(){ if(history.length){ stepIndex = history.pop(); render(); } }
+function goNext(){ history.push(stepIndex); stepIndex = Math.min(stepIndex+1, totalSteps()-1); render(); }
+
+function renderChart(){
+  const heights = [40,52,61,70,78,86,92];
+  let bars = heights.map(h=>`<div class="bar" style="height:${h}%"></div>`).join("");
+  return `<div class="chart"><div class="bars">${bars}</div><div class="chart-caption">${TXT.chartCaption}</div></div>`;
+}
+
+function render(){
+  const step = STEPS[stepIndex];
+  updateProgress();
+  const c = document.getElementById("stepContainer");
+  let html = "";
+
+  if(step.type==="choice" || step.type==="info"){
+    if(step.title){ html += `<h1 class="qtitle">${step.title}</h1>`; if(step.sub) html += `<p class="qsub">${step.sub}</p>`; }
+    if(step.q) html += `<h1 class="qtitle">${step.q}</h1>`;
+    if(step.sub && !step.title) html += `<p class="qsub">${step.sub}</p>`;
+    if(step.icon) html += `<div style="text-align:center;font-size:70px;margin-bottom:18px;">${step.icon}</div>`;
+    if(step.image) html += `<img class="qimage" src="${step.image}" alt="">`;
+    if(step.body) html += `<div class="info-block">${step.body}</div>`;
+    if(step.chart) html += renderChart();
+    html += `<div class="options">`;
+    step.options.forEach(o=>{ html += `<div class="opt" onclick="goNext()"><span class="emoji">${o.e||"➡️"}</span><span>${o.t}</span><span class="arrow">›</span></div>`; });
+    html += `</div>`;
+  }
+  else if(step.type==="cards"){
+    html += `<h1 class="qtitle">${step.q}</h1>`;
+    html += `<div class="grid2">`;
+    step.options.forEach(o=>{ html += `<div class="card" onclick="goNext()"><div class="imgbox">${o.img?`<img src="${o.img}" alt="">`:(o.e||"")}</div>${o.t}</div>`; });
+    html += `</div>`;
+  }
+  else if(step.type==="cards4"){
+    html += `<h1 class="qtitle">${step.q}</h1>`;
+    step.options.forEach(o=>{ html += `<div class="opt" onclick="goNext()"><span>${o.t}</span><span class="arrow">›</span></div>`; });
+  }
+  else if(step.type==="list"){
+    html += `<h1 class="qtitle">${step.q}</h1><p class="qsub">${step.sub||""}</p>`;
+    html += `<div class="options">`;
+    step.options.forEach(o=>{ html += `<div class="opt" onclick="goNext()"><span class="emoji">${o.e}</span><span>${o.t}</span><span class="arrow">›</span></div>`; });
+    html += `</div>`;
+  }
+  else if(step.type==="multi"){
+    html += `<h1 class="qtitle">${step.q}</h1><p class="qsub">${step.sub||""}</p>`;
+    html += `<div class="options">`;
+    step.options.forEach(o=>{ html += `<div class="opt checkbox" onclick="this.classList.toggle('selected')"><div class="box"></div><span class="emoji">${o.e}</span><span>${o.t}</span></div>`; });
+    html += `</div><button class="cta" onclick="goNext()">${step.cta||TXT.next}</button>`;
+  }
+  else if(step.type==="weightheight"){
+    html += `<h1 class="qtitle">${step.q}</h1>`;
+    html += `<div class="field-row"><div style="flex:1;"><p class="qsub" style="margin-bottom:8px;">${TXT.weightLabel}</p><input class="textfield" id="wInput" placeholder="${TXT.weightPh}"></div><div style="flex:1;"><p class="qsub" style="margin-bottom:8px;">${TXT.heightLabel}</p><input class="textfield" id="hInput" placeholder="${TXT.heightPh}"></div></div>`;
+    html += `<button class="cta" id="whCta" onclick="goNext()" disabled>${TXT.submit}</button>`;
+  }
+  else if(step.type==="compare"){
+    html += `<h1 class="qtitle">${step.q}</h1><p class="qsub">${step.sub||""}</p>`;
+    html += `<table class="cmp"><tr><th class="bad">${TXT.badLabel}</th><th class="good">${TXT.goodLabel}</th></tr>`;
+    step.rows.forEach(r=>{ html += `<tr><td class="bad">${r[0]}</td><td class="good">${r[1]}</td></tr>`; });
+    html += `</table>`;
+    html += `<div class="options">`;
+    step.options.forEach(o=>{ html += `<div class="opt" onclick="goNext()"><span class="emoji">${o.e}</span><span>${o.t}</span><span class="arrow">›</span></div>`; });
+    html += `</div>`;
+  }
+  else if(step.type==="testimonials"){
+    html += `<h1 class="qtitle">${step.q}</h1>`;
+    const testis = [
+      ["Renata M.","Segui o ritual por 7 dias e o que mais notei foi a diferença de energia à tarde."],
+      ["Débora A.","Gostei de ser simples. Não é dieta, é rotina — isso fez diferença pra mim continuar."]
+    ];
+    testis.forEach(t=>{
+      html += `<div style="background:#0e2b27;border-radius:16px;padding:16px;margin-bottom:14px;color:#fff;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+          <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#5cc0ac,#12a696);display:flex;align-items:center;justify-content:center;font-weight:700;">${t[0][0]}</div>
+          <div><div style="font-weight:700;font-size:14px;">${t[0]}</div><div style="font-size:11px;color:#8fd;">depoimento</div></div>
+        </div>
+        <div style="background:#153e38;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5;">${t[1]}</div>
+      </div>`;
+    });
+    html += `<p class="small-note">Depoimentos ilustrativos com fins demonstrativos. Resultados individuais variam.</p>`;
+    html += `<button class="cta" onclick="goNext()">${step.cta}</button>`;
+  }
+  else if(step.type==="loadingDiag"){
+    html += `<div class="step-loading"><div class="spinner"></div><h1 class="qtitle" style="font-size:19px;">${TXT.loading1Title}</h1><p class="qsub">${TXT.loading1Sub}</p><div class="loading-bar-outer"><div class="loading-bar-inner" id="loadBar1"></div></div></div>`;
+  }
+  else if(step.type==="resultDiag"){
+    html += `<h1 class="qtitle">${TXT.resultTitle}</h1><p class="qsub">${TXT.resultSub}</p>`;
+    html += `<div class="result-card"><div class="result-icon">🌿</div><div class="result-msg">${TXT.resultMsg}</div></div>`;
+    html += `<div class="stat-row">
+      <div class="stat"><span class="pct">${TXT.stat1}</span><div class="bar-mini"><i style="height:${TXT.stat1};background:#e8735f;"></i></div><span class="lbl">${TXT.stat1lbl}</span></div>
+      <div class="stat"><span class="pct">${TXT.stat2}</span><div class="bar-mini"><i style="height:${TXT.stat2};background:#e0a83c;"></i></div><span class="lbl">${TXT.stat2lbl}</span></div>
+      <div class="stat"><span class="pct">${TXT.stat3}</span><div class="bar-mini"><i style="height:${TXT.stat3};background:#12a696;"></i></div><span class="lbl">${TXT.stat3lbl}</span></div>
+    </div>`;
+    html += `<p class="small-note">${TXT.resultNote}</p>`;
+    html += `<button class="cta" onclick="goNext()">${TXT.resultCta}</button>`;
+  }
+  else if(step.type==="loadingProto"){
+    html += `<div class="step-loading"><div class="spinner"></div><h1 class="qtitle" style="font-size:19px;">${TXT.loading2Title}</h1><p class="qsub">${TXT.loading2Sub}</p><div class="loading-bar-outer"><div class="loading-bar-inner" id="loadBar2"></div></div></div>`;
+  }
+  else if(step.type==="final"){
+    html += `<h1 class="qtitle">${TXT.finalTitle}</h1>`;
+    html += `<div class="info-block">${TXT.finalBody}</div>`;
+    html += `<button class="cta" onclick="window.location.href='bellora-sales-pt.html'">${TXT.finalCta}</button>`;
+    html += `<p class="small-note">${TXT.finalNote}</p>`;
+  }
+
+  c.innerHTML = html;
+
+  if(step.type==="weightheight"){
+    const w = document.getElementById("wInput");
+    const h = document.getElementById("hInput");
+    const btn = document.getElementById("whCta");
+    const check = ()=>{ btn.disabled = !(w.value.trim() && h.value.trim()); };
+    w.addEventListener("input", check);
+    h.addEventListener("input", check);
+  }
+  if(step.type==="loadingDiag"){ animateBar("loadBar1", goNext); }
+  if(step.type==="loadingProto"){ animateBar("loadBar2", goNext); }
+}
+
+function animateBar(id, done){
+  const el = document.getElementById(id);
+  let w = 0;
+  const t = setInterval(()=>{
+    w += Math.random()*18+8;
+    if(w>=100){ w=100; clearInterval(t); setTimeout(done, 400); }
+    el.style.width = w+"%";
+  }, 260);
+}
+
+render();
+</script>
+</body>
+</html>
