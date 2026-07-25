@@ -62,7 +62,8 @@
   .loading-bar-outer{background:#eee;height:10px;border-radius:6px;overflow:hidden;margin:18px 0;}
   .loading-bar-inner{height:100%;background:var(--brand);width:0%;transition:width .3s linear;}
   .result-card{display:flex;gap:16px;background:#fff;border-radius:16px;padding:16px;border:1px solid #eee;margin-bottom:18px;align-items:center;}
-  .result-icon{width:90px;height:90px;border-radius:14px;flex-shrink:0;background:linear-gradient(160deg,#c9ece6,#5cc0ac);display:flex;align-items:center;justify-content:center;font-size:40px;}
+  .result-icon{width:90px;height:90px;border-radius:14px;flex-shrink:0;background:linear-gradient(160deg,#c9ece6,#5cc0ac);display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden;}
+  .result-icon img{width:100%;height:100%;object-fit:cover;display:block;}
   .result-msg{background:#fdeceb;border:1px solid #f6c9c6;border-radius:12px;padding:12px;font-size:13px;color:#a13a35;font-weight:600;}
   .stat-row{display:flex;gap:10px;margin-bottom:18px;}
   .stat{flex:1;background:#fff;border:1px solid #eee;border-radius:14px;padding:12px 8px;text-align:center;}
@@ -133,7 +134,7 @@ const TXT = {
   loading1Sub:"Um instante, estamos montando seu panorama...",
   resultTitle:"Seu panorama Bellora 🌱",
   resultSub:"Com base no que você respondeu:",
-  resultMsg:"O padrão que você descreveu é comum em rotinas com pouca água, sono irregular e alimentação corrida — fatores que costumam pesar no conforto digestivo.",
+  resultMsg:"Esse padrão é super comum — e a boa notícia é que ele responde bem a pequenos ajustes na água, no sono e nas refeições. Seu corpo não está travado, só precisa do empurrãozinho certo.",
   stat1:"63%", stat1lbl:"Relataram inchaço ao fim do dia",
   stat2:"71%", stat2lbl:"Dormem menos de 6h por noite",
   stat3:"84%", stat3lbl:"Notaram melhora após ajustar hábitos",
@@ -142,9 +143,9 @@ const TXT = {
   loading2Title:"Montando seu ritual personalizado",
   loading2Sub:"Cruzando faixa etária, sintomas e rotina...",
   finalTitle:"Seu ritual está pronto! 🌿",
-  finalBody:"Próximo passo: conhecer o Ritual Bellora completo — a página com todos os detalhes abre em seguida.",
-  finalCta:"Ver meu ritual agora",
-  finalNote:"[LINK PARA A PÁGINA DE APRESENTAÇÃO / CHECKOUT]"
+  finalBody:"Baseado no que você respondeu, seu ritual de 7 dias já está montado — com cardápio pronto, checklist diário e os bônus certos pro seu perfil. Na próxima tela você vê tudo em detalhes.",
+  finalCta:"Quero ver meu ritual agora",
+  finalNote:"🔒 Leva menos de 1 minuto para acessar"
 };
 
 let stepIndex = 0;
@@ -222,13 +223,15 @@ function render(){
   else if(step.type==="testimonials"){
     html += `<h1 class="qtitle">${step.q}</h1>`;
     const testis = [
-      ["Renata M.","Segui o ritual por 7 dias e o que mais notei foi a diferença de energia à tarde."],
-      ["Débora A.","Gostei de ser simples. Não é dieta, é rotina — isso fez diferença pra mim continuar."]
+      ["Renata M.","Segui o ritual por 7 dias e o que mais notei foi a diferença de energia à tarde.","https://images.pexels.com/photos/5257621/pexels-photo-5257621.jpeg?auto=compress&cs=tinysrgb&w=100"],
+      ["Débora A.","Gostei de ser simples. Não é dieta, é rotina — isso fez diferença pra mim continuar.","https://images.pexels.com/photos/4450128/pexels-photo-4450128.jpeg?auto=compress&cs=tinysrgb&w=100"],
+      ["Camila S.","Não cortei nada por culpa, só ajustei os horários e a água. Em uma semana já dormia melhor e acordava sem peso na barriga.","https://images.pexels.com/photos/31850123/pexels-photo-31850123.jpeg?auto=compress&cs=tinysrgb&w=100"],
+      ["Juliana P.","O que me pegou foi o checklist. Toda vez que eu ia desistir, eu olhava ali e via o quanto já tinha caminhado.","https://images.pexels.com/photos/34851867/pexels-photo-34851867.jpeg?auto=compress&cs=tinysrgb&w=100"]
     ];
     testis.forEach(t=>{
       html += `<div style="background:#0e2b27;border-radius:16px;padding:16px;margin-bottom:14px;color:#fff;">
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-          <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#5cc0ac,#12a696);display:flex;align-items:center;justify-content:center;font-weight:700;">${t[0][0]}</div>
+          <div style="width:36px;height:36px;border-radius:50%;overflow:hidden;flex-shrink:0;"><img src="${t[2]}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;"></div>
           <div><div style="font-weight:700;font-size:14px;">${t[0]}</div><div style="font-size:11px;color:#8fd;">depoimento</div></div>
         </div>
         <div style="background:#153e38;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5;">${t[1]}</div>
@@ -242,7 +245,7 @@ function render(){
   }
   else if(step.type==="resultDiag"){
     html += `<h1 class="qtitle">${TXT.resultTitle}</h1><p class="qsub">${TXT.resultSub}</p>`;
-    html += `<div class="result-card"><div class="result-icon">🌿</div><div class="result-msg">${TXT.resultMsg}</div></div>`;
+    html += `<div class="result-card"><div class="result-icon"><img src="https://images.pexels.com/photos/20897124/pexels-photo-20897124.jpeg?auto=compress&cs=tinysrgb&w=200" alt=""></div><div class="result-msg">${TXT.resultMsg}</div></div>`;
     html += `<div class="stat-row">
       <div class="stat"><span class="pct">${TXT.stat1}</span><div class="bar-mini"><i style="height:${TXT.stat1};background:#e8735f;"></i></div><span class="lbl">${TXT.stat1lbl}</span></div>
       <div class="stat"><span class="pct">${TXT.stat2}</span><div class="bar-mini"><i style="height:${TXT.stat2};background:#e0a83c;"></i></div><span class="lbl">${TXT.stat2lbl}</span></div>
@@ -257,7 +260,7 @@ function render(){
   else if(step.type==="final"){
     html += `<h1 class="qtitle">${TXT.finalTitle}</h1>`;
     html += `<div class="info-block">${TXT.finalBody}</div>`;
-    html += `<button class="cta" onclick="window.location.href='bellora-sales-pt.html'">${TXT.finalCta}</button>`;
+    html += `<button class="cta" onclick="window.location.href='https://chk.eduzz.com/gtrggcmz'">${TXT.finalCta}</button>`;
     html += `<p class="small-note">${TXT.finalNote}</p>`;
   }
 
